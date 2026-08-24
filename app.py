@@ -41,8 +41,19 @@ from database import (
 
 load_dotenv()
 
+from datetime import timedelta
+
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "development-only-secret")
+
+app.secret_key = os.environ.get(
+    "FLASK_SECRET_KEY",
+    "development-only-secret"
+)
+
+# Keep users signed in for 30 days
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 MAX_FILE_SIZE = 4 * 1024 * 1024  # 4 MB, matches the frontend's limit
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE
@@ -210,8 +221,11 @@ def signin_submit():
             "signin.html", error="Incorrect email or password. Please try again."
         ), 401
 
+    session.permanent = True
     session["user_id"] = user["id"]
+
     next_url = request.args.get("next") or url_for("dashboard")
+
     return redirect(next_url)
 
 
@@ -243,8 +257,9 @@ def signup_submit():
 
     password_hash = generate_password_hash(password)
     user_id = create_user(full_name, email, password_hash)
-
+    session.permanent = True
     session["user_id"] = user_id
+
     return redirect(url_for("dashboard"))
 
 
