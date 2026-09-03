@@ -1,5 +1,5 @@
 """
-report.py — Report Generation (Prototype).
+report.py — Report Generation.
 
 Builds a simple, professional one-page PDF report for a single resume
 analysis, using reportlab. Saved into reports/generated/ so it can be
@@ -7,7 +7,6 @@ served back to the user as a download.
 """
 
 import os
-from datetime import datetime
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -17,6 +16,8 @@ from reportlab.platypus import (
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_LEFT
+
+from .scorer import get_verdict
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REPORTS_DIR = os.path.join(PROJECT_ROOT, "reports", "generated")
@@ -29,7 +30,7 @@ RED = HexColor("#e5685f")
 
 
 def _score_color(score: float):
-    if score >= 80:
+    if score >= 75:
         return GREEN
     if score >= 50:
         return HexColor("#d99a2b")
@@ -86,9 +87,18 @@ def generate_report_pdf(entry: dict) -> str:
     # Score section
     story.append(Paragraph("ATS Match Score", heading_style))
     story.append(Paragraph(f"{entry['match_score']}<font size=14>/100</font>", score_style))
+    story.append(Paragraph(f"<b>{get_verdict(entry['match_score'])}</b>", body_style))
     if entry.get("skill_match_score") is not None:
         story.append(Paragraph(
             f"Skill coverage: {entry['skill_match_score']}% of the job's required skills found in this resume.",
+            body_style,
+        ))
+
+    quality_checks = entry.get("quality_checks") or {}
+    if "keyword_match_score" in quality_checks:
+        story.append(Paragraph(
+            f"Breakdown — Keyword match: {quality_checks['keyword_match_score']}% "
+            f"&nbsp;|&nbsp; Resume quality: {quality_checks['quality_score']}%",
             body_style,
         ))
     story.append(Spacer(1, 6 * mm))
@@ -116,6 +126,22 @@ def generate_report_pdf(entry: dict) -> str:
         ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
     ]))
     story.append(skills_table)
+
+    # Resume quality checks
+    if quality_checks:
+        story.append(Paragraph("Resume Quality Checks", heading_style))
+        contact = quality_checks.get("contact_info", {})
+        story.append(Paragraph(
+            ("✓" if contact.get("has_email") else "✗") + " Email found", body_style,
+        ))
+        story.append(Paragraph(
+            ("✓" if contact.get("has_phone") else "✗") + " Phone number found", body_style,
+        ))
+        story.append(Paragraph(
+            ("✓" if quality_checks.get("has_quantifiable_achievements") else "✗")
+            + " Includes measurable achievements", body_style,
+        ))
+        story.append(Paragraph(f"Word count: {quality_checks.get('word_count', '—')}", body_style))
 
     # Suggestions
     story.append(Paragraph("Suggestions to Improve", heading_style))

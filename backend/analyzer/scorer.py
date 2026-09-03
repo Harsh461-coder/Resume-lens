@@ -40,3 +40,16 @@ def calculate_skill_match_score(matched_skills: list, jd_skills: list) -> float:
     if not jd_skills:
         return 0.0
     return round((len(matched_skills) / len(jd_skills)) * 100, 2)
+
+
+def get_verdict(score: float) -> str:
+    """
+    Turn the numeric score into a short, plain-English label. Uses the
+    same 80 / 50 thresholds as the score-color coding used everywhere
+    else in the app (dashboard, history), so the two never disagree.
+    """
+    if score >= 80:
+        return "Excellent Match"
+    if score >= 50:
+        return "Good Match"
+    return "Needs Improvement"

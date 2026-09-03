@@ -1,7 +1,5 @@
 """
-database.py — Step 8 in the workflow: Save to Database.
-
-SQLite layer for two things now:
+database.py — SQLite layer for two things:
   1. Users (signup/signin) — id, name, email, hashed password
   2. Each resume analysis, tied to the user who ran it, so dashboard/
      history/reports are personal instead of one shared list.
@@ -23,16 +21,13 @@ def get_connection():
 
 
 def init_db():
-    # The SQLite file lives in this folder. Creating it here keeps a new
-    # Render deployment from failing if the database directory is not present.
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = get_connection()
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             full_name TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE,
+            email TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL,
             created_at TEXT NOT NULL
         )
@@ -41,22 +36,32 @@ def init_db():
     conn.execute("""
         CREATE TABLE IF NOT EXISTS analysis_history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER REFERENCES users(id),
+            user_id INTEGER NOT NULL,
             resume_filename TEXT NOT NULL,
             match_score REAL NOT NULL,
             skill_match_score REAL,
             matched_skills TEXT,
             missing_skills TEXT,
             suggestions TEXT,
-            created_at TEXT NOT NULL
+            quality_checks TEXT,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users (id)
         )
     """)
+
+    # Simple migration for databases created before quality_checks existed —
+    # SQLite has no "ADD COLUMN IF NOT EXISTS", so we just try and ignore
+    # the error if the column is already there.
+    try:
+        conn.execute("ALTER TABLE analysis_history ADD COLUMN quality_checks TEXT")
+    except sqlite3.OperationalError:
+        pass
 
     conn.commit()
     conn.close()
 
 
-# ---------------------------------------------------------------- Users
+# ------------------------------------------------------- Users
 
 def create_user(full_name: str, email: str, password_hash: str) -> int:
     conn = get_connection()
@@ -89,7 +94,21 @@ def get_user_by_id(user_id: int):
     return dict(row) if row else None
 
 
-# ---------------------------------------------------------- Analyses
+def update_user_name(user_id: int, full_name: str):
+    conn = get_connection()
+    conn.execute("UPDATE users SET full_name = ? WHERE id = ?", (full_name, user_id))
+    conn.commit()
+    conn.close()
+
+
+def update_user_password(user_id: int, new_password_hash: str):
+    conn = get_connection()
+    conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (new_password_hash, user_id))
+    conn.commit()
+    conn.close()
+
+
+# ------------------------------------------------------- Analysis history
 
 def save_analysis(result: dict, user_id: int = None) -> int:
     conn = get_connection()
@@ -97,8 +116,8 @@ def save_analysis(result: dict, user_id: int = None) -> int:
         """
         INSERT INTO analysis_history
             (user_id, resume_filename, match_score, skill_match_score, matched_skills,
-             missing_skills, suggestions, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             missing_skills, suggestions, quality_checks, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             user_id,
@@ -108,6 +127,7 @@ def save_analysis(result: dict, user_id: int = None) -> int:
             json.dumps(result["matched_skills"]),
             json.dumps(result["missing_skills"]),
             json.dumps(result["suggestions"]),
+            json.dumps(result.get("quality_checks", {})),
             datetime.utcnow().isoformat(),
         ),
     )
@@ -119,9 +139,10 @@ def save_analysis(result: dict, user_id: int = None) -> int:
 
 def _parse_entry(row) -> dict:
     entry = dict(row)
-    entry["matched_skills"] = json.loads(entry["matched_skills"] or "[]")
-    entry["missing_skills"] = json.loads(entry["missing_skills"] or "[]")
-    entry["suggestions"] = json.loads(entry["suggestions"] or "[]")
+    entry["matched_skills"] = json.loads(entry.get("matched_skills") or "[]")
+    entry["missing_skills"] = json.loads(entry.get("missing_skills") or "[]")
+    entry["suggestions"] = json.loads(entry.get("suggestions") or "[]")
+    entry["quality_checks"] = json.loads(entry.get("quality_checks") or "{}")
     return entry
 
 
@@ -129,7 +150,7 @@ def get_analysis_by_id(analysis_id: int, user_id: int = None):
     """
     Fetch a single analysis by id. If user_id is given, only returns it
     when it actually belongs to that user (so people can't download or
-    view each other's reports by guessing an id).
+    view someone else's report just by guessing an id).
     """
     conn = get_connection()
     if user_id is not None:
@@ -143,7 +164,9 @@ def get_analysis_by_id(analysis_id: int, user_id: int = None):
         ).fetchone()
     conn.close()
 
-    return _parse_entry(row) if row else None
+    if row is None:
+        return None
+    return _parse_entry(row)
 
 
 def get_history(user_id: int, limit: int = 20) -> list:
@@ -157,16 +180,13 @@ def get_history(user_id: int, limit: int = 20) -> list:
 
 
 def get_stats(user_id: int) -> dict:
-    """Aggregate stats for one user's analyses, for the dashboard summary cards."""
     conn = get_connection()
     row = conn.execute(
         """
-        SELECT
-            COUNT(*) AS total_count,
-            AVG(match_score) AS avg_score,
-            MAX(match_score) AS best_score
-        FROM analysis_history
-        WHERE user_id = ?
+        SELECT COUNT(*) as total_count,
+               AVG(match_score) as avg_score,
+               MAX(match_score) as best_score
+        FROM analysis_history WHERE user_id = ?
         """,
         (user_id,),
     ).fetchone()
@@ -200,7 +220,6 @@ def get_score_trend(user_id: int, limit: int = 8) -> list:
     ).fetchall()
     conn.close()
 
-    # rows come back newest-first; reverse so the chart reads left-to-right in time order
     rows = list(reversed(rows))
 
     return [
@@ -221,27 +240,11 @@ def get_top_missing_skills(user_id: int, limit: int = 5) -> list:
     ).fetchall()
     conn.close()
 
-    # Count how many times each skill shows up across all analyses
     skill_counts = {}
     for row in rows:
         skills = json.loads(row["missing_skills"] or "[]")
         for skill in skills:
             skill_counts[skill] = skill_counts.get(skill, 0) + 1
 
-    # Sort by how often it appeared, most common first
     sorted_skills = sorted(skill_counts.items(), key=lambda pair: pair[1], reverse=True)
     return [{"skill": skill, "count": count} for skill, count in sorted_skills[:limit]]
-
-
-def update_user_name(user_id: int, full_name: str):
-    conn = get_connection()
-    conn.execute("UPDATE users SET full_name = ? WHERE id = ?", (full_name, user_id))
-    conn.commit()
-    conn.close()
-
-
-def update_user_password(user_id: int, new_password_hash: str):
-    conn = get_connection()
-    conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (new_password_hash, user_id))
-    conn.commit()
-    conn.close()

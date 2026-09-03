@@ -33,6 +33,7 @@ from dotenv import load_dotenv
 
 from backend.analyzer.analyzer import analyze_resume
 from backend.analyzer.report import generate_report_pdf
+from backend.analyzer.scorer import get_verdict
 from database import (
     init_db, save_analysis, get_history, get_stats, get_analysis_by_id,
     create_user, get_user_by_email, get_user_by_id,
@@ -44,13 +45,11 @@ load_dotenv()
 from datetime import timedelta
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "development-only-secret")
 
-app.secret_key = os.environ.get(
-    "FLASK_SECRET_KEY",
-    "development-only-secret"
-)
-
-# Keep users signed in for 30 days
+# Keep users signed in for 30 days, instead of only until they close the browser.
+# Without this, Flask's default session cookie has no explicit expiry, and many
+# browsers drop it as soon as they close — which looks like "it forgot my signup."
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -116,6 +115,7 @@ def dashboard():
     recent = get_history(user_id, limit=5)
     for entry in recent:
         entry["score_class"] = _score_class(entry["match_score"])
+        entry["verdict"] = get_verdict(entry["match_score"])
 
     score_trend = get_score_trend(user_id, limit=8)
     top_missing_skills = get_top_missing_skills(user_id, limit=5)
@@ -137,6 +137,7 @@ def history():
     entries = get_history(user_id, limit=50)
     for entry in entries:
         entry["score_class"] = _score_class(entry["match_score"])
+        entry["verdict"] = get_verdict(entry["match_score"])
     return render_template("history.html", active_page="history", entries=entries)
 
 
@@ -223,9 +224,7 @@ def signin_submit():
 
     session.permanent = True
     session["user_id"] = user["id"]
-
     next_url = request.args.get("next") or url_for("dashboard")
-
     return redirect(next_url)
 
 
@@ -257,9 +256,9 @@ def signup_submit():
 
     password_hash = generate_password_hash(password)
     user_id = create_user(full_name, email, password_hash)
+
     session.permanent = True
     session["user_id"] = user_id
-
     return redirect(url_for("dashboard"))
 
 
@@ -306,6 +305,81 @@ def file_too_large(_error):
     return jsonify({"error": "The PDF is larger than the 4 MB file limit."}), 413
 
 
+# ------------------------------------------------------- Compare resumes
+
+MAX_COMPARE_FILES = 5
+
+
+@app.route("/compare", methods=["GET"])
+@login_required
+def compare_page():
+    return render_template("compare.html", active_page="compare")
+
+
+@app.route("/compare", methods=["POST"])
+@login_required
+def compare_submit():
+    resume_files = request.files.getlist("resumes")
+    job_description = request.form.get("job_description", "").strip()
+
+    # Drop any empty file inputs the browser sometimes sends along
+    resume_files = [f for f in resume_files if f and f.filename]
+
+    if len(resume_files) < 2:
+        return render_template(
+            "compare.html", active_page="compare",
+            error="Please upload at least 2 resumes to compare.",
+        ), 400
+
+    if len(resume_files) > MAX_COMPARE_FILES:
+        return render_template(
+            "compare.html", active_page="compare",
+            error=f"You can compare up to {MAX_COMPARE_FILES} resumes at a time.",
+        ), 400
+
+    if not job_description:
+        return render_template(
+            "compare.html", active_page="compare",
+            error="Please paste the job description you're comparing resumes against.",
+        ), 400
+
+    ranked = []
+    for resume_file in resume_files:
+        if not resume_file.filename.lower().endswith(".pdf"):
+            return render_template(
+                "compare.html", active_page="compare",
+                error=f'"{resume_file.filename}" is not a PDF. Only PDF resumes are supported.',
+            ), 400
+
+        try:
+            result = analyze_resume(
+                file_stream=resume_file.stream,
+                job_description=job_description,
+                resume_filename=resume_file.filename,
+            )
+        except Exception:
+            app.logger.exception("Comparison analysis failed for %s", resume_file.filename)
+            return render_template(
+                "compare.html", active_page="compare",
+                error=f'Could not read "{resume_file.filename}". Please check the file and try again.',
+            ), 500
+
+        # Save each one to the user's normal history too, so it shows up on
+        # the dashboard and can be downloaded as a report just like any
+        # other analysis — comparison is just a different view of the same data.
+        result["id"] = save_analysis(result, user_id=session["user_id"])
+        result["verdict"] = get_verdict(result["match_score"])
+        ranked.append(result)
+
+    # Best match first
+    ranked.sort(key=lambda r: r["match_score"], reverse=True)
+    for position, entry in enumerate(ranked, start=1):
+        entry["rank"] = position
+        entry["score_class"] = _score_class(entry["match_score"])
+
+    return render_template("compare.html", active_page="compare", ranked=ranked)
+
+
 @app.route("/report/<int:analysis_id>")
 @login_required
 def download_report(analysis_id):
@@ -331,5 +405,4 @@ def api_history():
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(debug=True)

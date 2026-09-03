@@ -63,7 +63,7 @@
           <span class="hist-matched">{{ entry.matched_skills|length }} skills</span>
           <span class="hist-missing">{{ entry.missing_skills|length }} skills</span>
           <span class="hist-date">{{ entry.created_at[:16].replace('T', ' ') }}</span>
-          <span class="hist-score {{ entry.score_class }}">{{ entry.match_score }}%</span>
+          <span class="hist-score {{ entry.score_class }}" title="{{ entry.verdict }}">{{ entry.match_score }}%</span>
           <a href="{{ url_for('download_report', analysis_id=entry.id) }}" class="hist-download" title="Download report">
             <i class="fas fa-download"></i>
           </a>

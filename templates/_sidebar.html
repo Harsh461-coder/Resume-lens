@@ -12,7 +12,7 @@
         <i class="fas fa-file-lines"></i>
         <span>Resumes</span>
       </a>
-      <a href="#" class="side-item" data-label="Analytics">
+      <a href="{{ url_for('compare_page') }}" class="side-item {{ 'active' if active_page == 'compare' else '' }}" data-label="Analytics">
         <i class="fas fa-chart-simple"></i>
         <span>Analytics</span>
       </a>

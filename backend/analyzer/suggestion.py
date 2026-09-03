@@ -1,9 +1,10 @@
 """
-suggestions.py — Step 7 in the workflow: Suggestions.
+suggestion.py — Suggestions.
 
 Generates simple, rule-based suggestions for the applicant based on
-missing skills, the overall score, and whether the resume uses strong
-action verbs / has the sections a resume usually needs.
+missing skills, the overall score, whether the resume uses strong
+action verbs, has the sections a resume usually needs, and the
+resume quality checks (contact info, achievements, length).
 """
 
 import csv
@@ -36,9 +37,10 @@ def check_sections(resume_text: str) -> list:
     return missing
 
 
-def generate_suggestions(missing_skills: list, match_score: float, resume_text: str) -> list:
+def generate_suggestions(missing_skills: list, match_score: float, resume_text: str, quality_checks: dict = None) -> list:
     """Build a short, prioritized list of suggestions for the applicant."""
     suggestions = []
+    quality_checks = quality_checks or {}
 
     if missing_skills:
         top_missing = missing_skills[:5]
@@ -74,6 +76,30 @@ def generate_suggestions(missing_skills: list, match_score: float, resume_text: 
         suggestions.append(
             "Your resume may be missing a clearly labeled section for: "
             + ", ".join(missing_sections[:3])
+        )
+
+    # ---- Suggestions based on the quality_checks dict ----
+    contact_info = quality_checks.get("contact_info", {})
+    if contact_info and not contact_info.get("has_email"):
+        suggestions.append("We couldn't find an email address on your resume — add one so recruiters and ATS systems can reach you.")
+    if contact_info and not contact_info.get("has_phone"):
+        suggestions.append("We couldn't find a phone number on your resume — add one so you're easy to reach.")
+
+    if quality_checks and not quality_checks.get("has_quantifiable_achievements"):
+        suggestions.append(
+            "Try adding a few numbers to your achievements (e.g. \"increased X by 20%\", "
+            "\"led a team of 5\") — measurable results stand out more than plain descriptions."
+        )
+
+    length_check = quality_checks.get("length_check")
+    if length_check and length_check["status"] != "good":
+        suggestions.append(length_check["message"])
+
+    job_title_match = quality_checks.get("job_title_match")
+    if job_title_match and job_title_match.get("jd_title") and job_title_match.get("found_in_resume") is False:
+        suggestions.append(
+            f"The job description is for a \"{job_title_match['jd_title']}\" role — consider "
+            "mentioning that exact title on your resume if it matches your experience."
         )
 
     if not missing_skills:

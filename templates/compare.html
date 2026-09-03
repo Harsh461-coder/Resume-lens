@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compare Resumes — ResumeLens</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+  {% include '_sidebar.html' %}
+
+  <div class="page">
+    <section class="dash-page">
+      <nav>
+        <div class="logo">
+          <div class="logo-icon-wrapper">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="ResumeLens" class="logo-img">
+          </div>
+          <div class="logo-text">
+            <h2>Resume<span>Lens</span></h2>
+            <small>AI ATS RESUME ANALYZER</small>
+          </div>
+        </div>
+        <div class="dash-nav-actions">
+          <a href="{{ url_for('logout') }}" class="dash-logout" title="Log out"><i class="fas fa-right-from-bracket"></i></a>
+        </div>
+      </nav>
+
+      <div class="dash-header">
+        <h1>Compare Resumes</h1>
+        <p>Upload 2–{{ 5 }} resumes and rank them against the same job description.</p>
+      </div>
+
+      {% if not ranked %}
+      <form class="compare-card" method="POST" action="{{ url_for('compare_submit') }}" enctype="multipart/form-data" id="compareForm">
+
+        {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
+
+        <div class="dropzone" id="compareDropzone">
+          <div class="upload-icon"><i class="fas fa-layer-group"></i></div>
+          <h2>Upload resumes to compare</h2>
+          <p>Choose 2 to 5 PDF resumes to rank against one job description.</p>
+
+          <label class="choose-file" for="compareFiles">
+            Choose PDFs <i class="fas fa-arrow-right"></i>
+          </label>
+          <input id="compareFiles" name="resumes" type="file" accept=".pdf,application/pdf" multiple hidden required>
+
+          <p class="file-note" id="compareFileNote">PDF only · up to 5 files · 4 MB each</p>
+        </div>
+
+        <textarea
+          name="job_description"
+          class="jd-input"
+          placeholder="Paste the job description all resumes will be compared against..."
+          required></textarea>
+
+        <button type="submit" class="analyze-btn" id="compareBtn">
+          Compare Resumes <i class="fas fa-ranking-star"></i>
+        </button>
+
+        <p class="secure-note"><i class="fas fa-shield-halved"></i> Each resume is also saved to your normal history</p>
+      </form>
+
+      {% else %}
+
+      <div class="compare-results">
+        <div class="compare-results-header">
+          <h2><i class="fas fa-trophy"></i> Ranked Results</h2>
+          <a href="{{ url_for('compare_page') }}" class="report-btn"><i class="fas fa-rotate"></i> Compare Again</a>
+        </div>
+
+        {% for entry in ranked %}
+        <div class="compare-row {{ 'top-rank' if entry.rank == 1 else '' }}">
+          <div class="compare-rank">#{{ entry.rank }}</div>
+
+          <div class="compare-info">
+            <b>{{ entry.resume_filename }}</b>
+            <span class="compare-verdict {{ entry.score_class }}">{{ entry.verdict }}</span>
+          </div>
+
+          <div class="compare-skills">
+            <span><i class="fas fa-check" style="color:#22c58b"></i> {{ entry.matched_skills|length }} matched</span>
+            <span><i class="fas fa-circle" style="color:#e5685f; font-size:8px;"></i> {{ entry.missing_skills|length }} missing</span>
+          </div>
+
+          <div class="compare-score {{ entry.score_class }}">{{ entry.match_score }}%</div>
+
+          <a href="{{ url_for('download_report', analysis_id=entry.id) }}" class="hist-download" title="Download report">
+            <i class="fas fa-download"></i>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% endif %}
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/compare.js') }}"></script>
+</body>
+</html>

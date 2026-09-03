@@ -750,6 +750,79 @@ small {
   font-weight: 700;
 }
 
+.verdict-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.verdict-badge.good {
+  color: #1a9c6f;
+  background: #e9f9f2;
+}
+
+.verdict-badge.mid {
+  color: #b8791f;
+  background: #fff6e5;
+}
+
+.verdict-badge.low {
+  color: #b5453c;
+  background: #fdecea;
+}
+
+.score-breakdown {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.quality-card {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid #eeeaf6;
+  border-radius: 10px;
+}
+
+.quality-rows {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quality-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.quality-row i {
+  font-size: 13px;
+}
+
+.quality-row.pass {
+  color: #1a9c6f;
+}
+
+.quality-row.fail {
+  color: #b5453c;
+}
+
+.quality-row.info {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.quality-row.info i {
+  color: var(--purple);
+}
+
 .skill-list,
 #missingSkills {
   margin-top: 10px;
