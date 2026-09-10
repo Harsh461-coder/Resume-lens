@@ -304,6 +304,7 @@ ResumeLens uses a simple and explainable analysis pipeline:
 
 **Harsh Saini**  
 **Kush Garg**
+
 BCA-CTIS, Panipat Institute of Engineering & Technology  
 2024–2027
 
