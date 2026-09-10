@@ -1,138 +1,721 @@
-# Intelligent ATS Resume Analyzer — ResumeLens
+# 📄 ResumeLens - AI Powered ATS Resume Analyzer
 
-A BCA final year project: a working web app that helps job applicants check
-how well their resume matches a job description before they apply, with
-real user accounts, a dashboard, and downloadable reports.
+<p align="center">
+  <b>Analyze your resume. Match it with the job. Improve your chances.</b>
+</p>
 
-> This is a college prototype, built only for applicants — not recruiters.
-> A few things (like social login) are intentionally left as disabled
-> placeholders since they're out of scope for this project.
+<p align="center">
+  A BCA final-year project that analyzes resumes against job descriptions<br>
+  using text similarity, skill matching, resume quality checks, and Machine Learning.
+</p>
 
-## What it does
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-3.0.3-black?logo=flask" alt="Flask">
+  <img src="https://img.shields.io/badge/ML-Random%20Forest-green" alt="Machine Learning">
+  <img src="https://img.shields.io/badge/Database-SQLite-blue" alt="SQLite">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-orange" alt="Frontend">
+  <img src="https://img.shields.io/badge/License-Academic%20Project-lightgrey" alt="License">
+</p>
 
-- **Sign up / sign in** with a real account (hashed passwords, sessions)
-- Upload a resume (PDF) and paste a job description
-- Get an ATS-style match score, verdict (Excellent / Good / Needs Improvement),
-  matching skills, and missing skills
-- **Resume quality checks** — flags a missing email/phone, a resume that's too
-  short or too long, and whether the resume includes any quantifiable
-  achievements (numbers/percentages)
-- **Job title match** — checks whether the resume mentions the same job title
-  as the one in the job description
-- Get a short, prioritized list of suggestions to improve the resume
-- **Compare 2–5 resumes at once** against the same job description and see
-  them ranked best to worst
-- **Dashboard** — total analyses, average/best score, a score-trend chart,
-  and the skills that show up most often as missing across your history
-- **History** — every past analysis, with a download link for each
-- **Profile page** — edit your name, change your password
-- **Download a PDF report** for any analysis, any time
+---
 
-## Tech stack
+## 🌟 About ResumeLens
 
-- **Frontend:** HTML, CSS, JavaScript (no framework), Chart.js for the dashboard trend chart
-- **Backend:** Python, Flask
-- **PDF text extraction:** pdfplumber
-- **Matching/scoring:** scikit-learn (TF-IDF + cosine similarity) + keyword
-  matching against CSV datasets, with synonym normalization (e.g. "JS" → "javascript")
-- **Auth:** Flask sessions + werkzeug password hashing
-- **Database:** SQLite, scoped per user
-- **PDF reports:** reportlab
+**ResumeLens** is a web-based ATS Resume Analyzer developed as a BCA final-year project.
 
-## Project structure
+It helps students, freshers, and job applicants check how well their resume matches a particular job description before applying.
 
-```
-resumelens/
-├── app.py                          # Flask routes
-├── database.py                       # SQLite setup, users + analysis history
-├── requirements.txt
-├── backend/
-│   ├── analyzer/
-│   │   ├── parser.py                    # PDF text extraction
-│   │   ├── cleaner.py                     # text normalization
-│   │   ├── matcher.py                       # skill + job-title matching
-│   │   ├── scorer.py                          # TF-IDF score + verdict label
-│   │   ├── quality.py                           # contact info / length / achievements checks
-│   │   ├── suggestion.py                          # improvement suggestions
-│   │   ├── report.py                                # PDF report generation
-│   │   └── analyzer.py                                # orchestrates all of the above
-│   └── dataset/
-│       ├── skills.csv, technologies.csv, job_titles.csv,
-│       │   synonyms.csv, keywords.csv
-├── templates/                       # index, analyze, compare, results,
-│                                       dashboard, history, profile, signin, signup
-├── static/
-│   ├── css/                             # styles.css, dashboard.css, signup.css
-│   ├── js/                                # upload.js, compare.js, dashboard.js, etc.
-│   └── images/
-├── database/                        # resumelens.db (gitignored, created at runtime)
-└── reports/generated/                # downloadable PDF reports (gitignored)
-```
+The system analyzes the uploaded resume and provides:
 
-## Setup and running locally
+- 📊 ATS-style score
+- 🎯 Job match verdict
+- 🛠️ Matching skills
+- ❌ Missing skills
+- 🔍 TF-IDF text similarity
+- 🧠 Machine Learning based score prediction
+- 📋 Resume quality checks
+- 💡 Improvement suggestions
+- 📈 Analysis history and dashboard
+- 📄 Downloadable PDF reports
 
-1. Clone the repository
-   ```
-   git clone https://github.com/<your-username>/resumelens.git
-   cd resumelens
-   ```
+> **Note:** ResumeLens is an academic prototype designed for applicants.  
+> It is not intended to make hiring decisions or replace professional recruiters.
 
-2. Create a virtual environment (recommended)
-   ```
-   python -m venv venv
-   venv\Scripts\activate      # Windows
-   source venv/bin/activate   # macOS/Linux
-   ```
+---
 
-3. Install dependencies
-   ```
-   pip install -r requirements.txt
-   ```
+# ✨ Key Features
 
-4. Run the app
-   ```
-   python app.py
-   ```
+### 🔐 User Authentication
 
-5. Open your browser at `http://127.0.0.1:5000`
+- User registration
+- Secure password hashing
+- User login/logout
+- Flask session management
+- User-specific analysis history
 
-## Deploying on Render
+### 📄 Resume Analysis
 
-1. Push this `resumelens` folder to a GitHub repository.
-2. In Render, create a **Web Service** and connect that repository.
-3. Render will use the included `Procfile`. Set the build command to
-   `pip install -r requirements.txt` if Render does not detect it automatically.
-4. Add a `FLASK_SECRET_KEY` environment variable. Use a long random value,
-   not the sample value in `.env.example`.
-5. For a prototype, SQLite will work. Its data is reset after a Render restart
-   unless you attach a persistent disk. Mount the disk at `/opt/render/project/src/database`
-   to keep accounts and analysis history.
+Upload a resume in PDF format and provide the target job description.
 
-## How the analysis pipeline works
+ResumeLens analyzes the resume using multiple factors instead of relying on only one score.
 
-1. **Parser** — extracts raw text from the uploaded resume PDF.
-2. **Cleaner** — lowercases and normalizes the text for matching (a separate
-   copy of the raw text is kept for the quality checks, since things like
-   "@" and "%" matter there and get stripped for matching).
-3. **Matcher** — compares resume text against the job description using the
-   skill datasets, with synonym normalization, and also checks whether the
-   resume mentions the same job title as the posting.
-4. **Scorer** — TF-IDF + cosine similarity for the overall match score, turned
-   into a plain-English verdict (Excellent / Good / Needs Improvement).
-5. **Quality checks** — contact info, resume length, quantifiable achievements
-   — run independently of the job description, since these matter for any application.
-6. **Suggestions** — a short, prioritized list built from all of the above.
-7. Everything is saved to SQLite, scoped to the logged-in user, and a PDF
-   report can be generated and downloaded at any time from the history page.
+### 🤖 Hybrid ATS Analysis
 
-## Known simplifications (intentional, for a college prototype)
+The project combines:
 
-- Google/GitHub sign-in buttons are visibly disabled — no OAuth integration.
-- No email verification or password reset flow.
-- Uploaded resumes are processed in memory and not saved to disk (more
-  privacy-friendly, but means re-analyzing needs the file re-uploaded).
+- TF-IDF
+- Cosine similarity
+- Skill matching
+- Keyword matching
+- Job title matching
+- Resume quality checks
+- Random Forest Machine Learning model
 
-## Author
+The final ATS score is predicted by the trained Random Forest model.
 
-Harsh Saini
-BCA, Panipat Institute of Engineering & Technology (2024–2027)
+### 🛠️ Skill Matching
+
+The system identifies:
+
+- Skills found in the resume
+- Skills required by the job description
+- Matching skills
+- Missing skills
+
+The project also uses a synonym dataset to normalize common terms such as:
+
+```text
+JS → JavaScript
+ML → Machine Learning
+AI → Artificial Intelligence# 📄 ResumeLens - AI Powered ATS Resume Analyzer
+
+<p align="center">
+  <b>Analyze your resume. Match it with the job. Improve your chances.</b>
+</p>
+
+<p align="center">
+  A BCA final-year project that analyzes resumes against job descriptions<br>
+  using text similarity, skill matching, resume quality checks, and Machine Learning.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-3.0.3-black?logo=flask" alt="Flask">
+  <img src="https://img.shields.io/badge/ML-Random%20Forest-green" alt="Machine Learning">
+  <img src="https://img.shields.io/badge/Database-SQLite-blue" alt="SQLite">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-orange" alt="Frontend">
+  <img src="https://img.shields.io/badge/License-Academic%20Project-lightgrey" alt="License">
+</p>
+
+---
+
+## 🌟 About ResumeLens
+
+**ResumeLens** is a web-based ATS Resume Analyzer developed as a BCA final-year project.
+
+It helps students, freshers, and job applicants check how well their resume matches a particular job description before applying.
+
+The system analyzes the uploaded resume and provides:
+
+- 📊 ATS-style score
+- 🎯 Job match verdict
+- 🛠️ Matching skills
+- ❌ Missing skills
+- 🔍 TF-IDF text similarity
+- 🧠 Machine Learning based score prediction
+- 📋 Resume quality checks
+- 💡 Improvement suggestions
+- 📈 Analysis history and dashboard
+- 📄 Downloadable PDF reports
+
+> **Note:** ResumeLens is an academic prototype designed for applicants.  
+> It is not intended to make hiring decisions or replace professional recruiters.
+
+---
+
+# ✨ Key Features
+
+### 🔐 User Authentication
+
+- User registration
+- Secure password hashing
+- User login/logout
+- Flask session management
+- User-specific analysis history
+
+### 📄 Resume Analysis
+
+Upload a resume in PDF format and provide the target job description.
+
+ResumeLens analyzes the resume using multiple factors instead of relying on only one score.
+
+### 🤖 Hybrid ATS Analysis
+
+The project combines:
+
+- TF-IDF
+- Cosine similarity
+- Skill matching
+- Keyword matching
+- Job title matching
+- Resume quality checks
+- Random Forest Machine Learning model
+
+The final ATS score is predicted by the trained Random Forest model.
+
+### 🛠️ Skill Matching
+
+The system identifies:
+
+- Skills found in the resume
+- Skills required by the job description
+- Matching skills
+- Missing skills
+
+The project also uses a synonym dataset to normalize common terms such as:
+
+```text
+JS → JavaScript
+ML → Machine Learning
+AI → Artificial Intelligence# 📄 ResumeLens - AI Powered ATS Resume Analyzer
+
+<p align="center">
+  <b>Analyze your resume. Match it with the job. Improve your chances.</b>
+</p>
+
+<p align="center">
+  A BCA final-year project that analyzes resumes against job descriptions<br>
+  using text similarity, skill matching, resume quality checks, and Machine Learning.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-3.0.3-black?logo=flask" alt="Flask">
+  <img src="https://img.shields.io/badge/ML-Random%20Forest-green" alt="Machine Learning">
+  <img src="https://img.shields.io/badge/Database-SQLite-blue" alt="SQLite">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-orange" alt="Frontend">
+  <img src="https://img.shields.io/badge/License-Academic%20Project-lightgrey" alt="License">
+</p>
+
+---
+
+## 🌟 About ResumeLens
+
+**ResumeLens** is a web-based ATS Resume Analyzer developed as a BCA final-year project.
+
+It helps students, freshers, and job applicants check how well their resume matches a particular job description before applying.
+
+The system analyzes the uploaded resume and provides:
+
+- 📊 ATS-style score
+- 🎯 Job match verdict
+- 🛠️ Matching skills
+- ❌ Missing skills
+- 🔍 TF-IDF text similarity
+- 🧠 Machine Learning based score prediction
+- 📋 Resume quality checks
+- 💡 Improvement suggestions
+- 📈 Analysis history and dashboard
+- 📄 Downloadable PDF reports
+
+> **Note:** ResumeLens is an academic prototype designed for applicants.  
+> It is not intended to make hiring decisions or replace professional recruiters.
+
+---
+
+# ✨ Key Features
+
+### 🔐 User Authentication
+
+- User registration
+- Secure password hashing
+- User login/logout
+- Flask session management
+- User-specific analysis history
+
+### 📄 Resume Analysis
+
+Upload a resume in PDF format and provide the target job description.
+
+ResumeLens analyzes the resume using multiple factors instead of relying on only one score.
+
+### 🤖 Hybrid ATS Analysis
+
+The project combines:
+
+- TF-IDF
+- Cosine similarity
+- Skill matching
+- Keyword matching
+- Job title matching
+- Resume quality checks
+- Random Forest Machine Learning model
+
+The final ATS score is predicted by the trained Random Forest model.
+
+### 🛠️ Skill Matching
+
+The system identifies:
+
+- Skills found in the resume
+- Skills required by the job description
+- Matching skills
+- Missing skills
+
+The project also uses a synonym dataset to normalize common terms such as:
+
+```text
+JS → JavaScript
+ML → Machine Learning
+AI → Artificial Intelligence# 📄 ResumeLens - AI Powered ATS Resume Analyzer
+
+<p align="center">
+  <b>Analyze your resume. Match it with the job. Improve your chances.</b>
+</p>
+
+<p align="center">
+  A BCA final-year project that analyzes resumes against job descriptions<br>
+  using text similarity, skill matching, resume quality checks, and Machine Learning.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-3.0.3-black?logo=flask" alt="Flask">
+  <img src="https://img.shields.io/badge/ML-Random%20Forest-green" alt="Machine Learning">
+  <img src="https://img.shields.io/badge/Database-SQLite-blue" alt="SQLite">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-orange" alt="Frontend">
+  <img src="https://img.shields.io/badge/License-Academic%20Project-lightgrey" alt="License">
+</p>
+
+---
+
+## 🌟 About ResumeLens
+
+**ResumeLens** is a web-based ATS Resume Analyzer developed as a BCA final-year project.
+
+It helps students, freshers, and job applicants check how well their resume matches a particular job description before applying.
+
+The system analyzes the uploaded resume and provides:
+
+- 📊 ATS-style score
+- 🎯 Job match verdict
+- 🛠️ Matching skills
+- ❌ Missing skills
+- 🔍 TF-IDF text similarity
+- 🧠 Machine Learning based score prediction
+- 📋 Resume quality checks
+- 💡 Improvement suggestions
+- 📈 Analysis history and dashboard
+- 📄 Downloadable PDF reports
+
+> **Note:** ResumeLens is an academic prototype designed for applicants.  
+> It is not intended to make hiring decisions or replace professional recruiters.
+
+---
+
+# ✨ Key Features
+
+### 🔐 User Authentication
+
+- User registration
+- Secure password hashing
+- User login/logout
+- Flask session management
+- User-specific analysis history
+
+### 📄 Resume Analysis
+
+Upload a resume in PDF format and provide the target job description.
+
+ResumeLens analyzes the resume using multiple factors instead of relying on only one score.
+
+### 🤖 Hybrid ATS Analysis
+
+The project combines:
+
+- TF-IDF
+- Cosine similarity
+- Skill matching
+- Keyword matching
+- Job title matching
+- Resume quality checks
+- Random Forest Machine Learning model
+
+The final ATS score is predicted by the trained Random Forest model.
+
+### 🛠️ Skill Matching
+
+The system identifies:
+
+- Skills found in the resume
+- Skills required by the job description
+- Matching skills
+- Missing skills
+
+The project also uses a synonym dataset to normalize common terms such as:
+
+```text
+JS → JavaScript
+ML → Machine Learning
+AI → Artificial Intelligence# 📄 ResumeLens - AI Powered ATS Resume Analyzer
+
+<p align="center">
+  <b>Analyze your resume. Match it with the job. Improve your chances.</b>
+</p>
+
+<p align="center">
+  A BCA final-year project that analyzes resumes against job descriptions<br>
+  using text similarity, skill matching, resume quality checks, and Machine Learning.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-3.0.3-black?logo=flask" alt="Flask">
+  <img src="https://img.shields.io/badge/ML-Random%20Forest-green" alt="Machine Learning">
+  <img src="https://img.shields.io/badge/Database-SQLite-blue" alt="SQLite">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-orange" alt="Frontend">
+  <img src="https://img.shields.io/badge/License-Academic%20Project-lightgrey" alt="License">
+</p>
+
+---
+
+## 🌟 About ResumeLens
+
+**ResumeLens** is a web-based ATS Resume Analyzer developed as a BCA final-year project.
+
+It helps students, freshers, and job applicants check how well their resume matches a particular job description before applying.
+
+The system analyzes the uploaded resume and provides:
+
+- 📊 ATS-style score
+- 🎯 Job match verdict
+- 🛠️ Matching skills
+- ❌ Missing skills
+- 🔍 TF-IDF text similarity
+- 🧠 Machine Learning based score prediction
+- 📋 Resume quality checks
+- 💡 Improvement suggestions
+- 📈 Analysis history and dashboard
+- 📄 Downloadable PDF reports
+
+> **Note:** ResumeLens is an academic prototype designed for applicants.  
+> It is not intended to make hiring decisions or replace professional recruiters.
+
+---
+
+# ✨ Key Features
+
+### 🔐 User Authentication
+
+- User registration
+- Secure password hashing
+- User login/logout
+- Flask session management
+- User-specific analysis history
+
+### 📄 Resume Analysis
+
+Upload a resume in PDF format and provide the target job description.
+
+ResumeLens analyzes the resume using multiple factors instead of relying on only one score.
+
+### 🤖 Hybrid ATS Analysis
+
+The project combines:
+
+- TF-IDF
+- Cosine similarity
+- Skill matching
+- Keyword matching
+- Job title matching
+- Resume quality checks
+- Random Forest Machine Learning model
+
+The final ATS score is predicted by the trained Random Forest model.
+
+### 🛠️ Skill Matching
+
+The system identifies:
+
+- Skills found in the resume
+- Skills required by the job description
+- Matching skills
+- Missing skills
+
+The project also uses a synonym dataset to normalize common terms such as:
+
+```text
+JS → JavaScript
+ML → Machine Learning
+AI → Artificial Intelligence# 📄 ResumeLens - AI Powered ATS Resume Analyzer
+
+<p align="center">
+  <b>Analyze your resume. Match it with the job. Improve your chances.</b>
+</p>
+
+<p align="center">
+  A BCA final-year project that analyzes resumes against job descriptions<br>
+  using text similarity, skill matching, resume quality checks, and Machine Learning.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-3.0.3-black?logo=flask" alt="Flask">
+  <img src="https://img.shields.io/badge/ML-Random%20Forest-green" alt="Machine Learning">
+  <img src="https://img.shields.io/badge/Database-SQLite-blue" alt="SQLite">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-orange" alt="Frontend">
+  <img src="https://img.shields.io/badge/License-Academic%20Project-lightgrey" alt="License">
+</p>
+
+---
+
+## 🌟 About ResumeLens
+
+**ResumeLens** is a web-based ATS Resume Analyzer developed as a BCA final-year project.
+
+It helps students, freshers, and job applicants check how well their resume matches a particular job description before applying.
+
+The system analyzes the uploaded resume and provides:
+
+- 📊 ATS-style score
+- 🎯 Job match verdict
+- 🛠️ Matching skills
+- ❌ Missing skills
+- 🔍 TF-IDF text similarity
+- 🧠 Machine Learning based score prediction
+- 📋 Resume quality checks
+- 💡 Improvement suggestions
+- 📈 Analysis history and dashboard
+- 📄 Downloadable PDF reports
+
+> **Note:** ResumeLens is an academic prototype designed for applicants.  
+> It is not intended to make hiring decisions or replace professional recruiters.
+
+---
+
+# ✨ Key Features
+
+### 🔐 User Authentication
+
+- User registration
+- Secure password hashing
+- User login/logout
+- Flask session management
+- User-specific analysis history
+
+### 📄 Resume Analysis
+
+Upload a resume in PDF format and provide the target job description.
+
+ResumeLens analyzes the resume using multiple factors instead of relying on only one score.
+
+### 🤖 Hybrid ATS Analysis
+
+The project combines:
+
+- TF-IDF
+- Cosine similarity
+- Skill matching
+- Keyword matching
+- Job title matching
+- Resume quality checks
+- Random Forest Machine Learning model
+
+The final ATS score is predicted by the trained Random Forest model.
+
+### 🛠️ Skill Matching
+
+The system identifies:
+
+- Skills found in the resume
+- Skills required by the job description
+- Matching skills
+- Missing skills
+
+The project also uses a synonym dataset to normalize common terms such as:
+
+```text
+JS → JavaScript
+ML → Machine Learning
+AI → Artificial Intelligence# 📄 ResumeLens - AI Powered ATS Resume Analyzer
+
+<p align="center">
+  <b>Analyze your resume. Match it with the job. Improve your chances.</b>
+</p>
+
+<p align="center">
+  A BCA final-year project that analyzes resumes against job descriptions<br>
+  using text similarity, skill matching, resume quality checks, and Machine Learning.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-3.0.3-black?logo=flask" alt="Flask">
+  <img src="https://img.shields.io/badge/ML-Random%20Forest-green" alt="Machine Learning">
+  <img src="https://img.shields.io/badge/Database-SQLite-blue" alt="SQLite">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-orange" alt="Frontend">
+  <img src="https://img.shields.io/badge/License-Academic%20Project-lightgrey" alt="License">
+</p>
+
+---
+
+## 🌟 About ResumeLens
+
+**ResumeLens** is a web-based ATS Resume Analyzer developed as a BCA final-year project.
+
+It helps students, freshers, and job applicants check how well their resume matches a particular job description before applying.
+
+The system analyzes the uploaded resume and provides:
+
+- 📊 ATS-style score
+- 🎯 Job match verdict
+- 🛠️ Matching skills
+- ❌ Missing skills
+- 🔍 TF-IDF text similarity
+- 🧠 Machine Learning based score prediction
+- 📋 Resume quality checks
+- 💡 Improvement suggestions
+- 📈 Analysis history and dashboard
+- 📄 Downloadable PDF reports
+
+> **Note:** ResumeLens is an academic prototype designed for applicants.  
+> It is not intended to make hiring decisions or replace professional recruiters.
+
+---
+
+# ✨ Key Features
+
+### 🔐 User Authentication
+
+- User registration
+- Secure password hashing
+- User login/logout
+- Flask session management
+- User-specific analysis history
+
+### 📄 Resume Analysis
+
+Upload a resume in PDF format and provide the target job description.
+
+ResumeLens analyzes the resume using multiple factors instead of relying on only one score.
+
+### 🤖 Hybrid ATS Analysis
+
+The project combines:
+
+- TF-IDF
+- Cosine similarity
+- Skill matching
+- Keyword matching
+- Job title matching
+- Resume quality checks
+- Random Forest Machine Learning model
+
+The final ATS score is predicted by the trained Random Forest model.
+
+### 🛠️ Skill Matching
+
+The system identifies:
+
+- Skills found in the resume
+- Skills required by the job description
+- Matching skills
+- Missing skills
+
+The project also uses a synonym dataset to normalize common terms such as:
+
+```text
+JS → JavaScript
+ML → Machine Learning
+AI → Artificial Intelligence# 📄 ResumeLens - AI Powered ATS Resume Analyzer
+
+<p align="center">
+  <b>Analyze your resume. Match it with the job. Improve your chances.</b>
+</p>
+
+<p align="center">
+  A BCA final-year project that analyzes resumes against job descriptions<br>
+  using text similarity, skill matching, resume quality checks, and Machine Learning.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-3.0.3-black?logo=flask" alt="Flask">
+  <img src="https://img.shields.io/badge/ML-Random%20Forest-green" alt="Machine Learning">
+  <img src="https://img.shields.io/badge/Database-SQLite-blue" alt="SQLite">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-orange" alt="Frontend">
+  <img src="https://img.shields.io/badge/License-Academic%20Project-lightgrey" alt="License">
+</p>
+
+---
+
+## 🌟 About ResumeLens
+
+**ResumeLens** is a web-based ATS Resume Analyzer developed as a BCA final-year project.
+
+It helps students, freshers, and job applicants check how well their resume matches a particular job description before applying.
+
+The system analyzes the uploaded resume and provides:
+
+- 📊 ATS-style score
+- 🎯 Job match verdict
+- 🛠️ Matching skills
+- ❌ Missing skills
+- 🔍 TF-IDF text similarity
+- 🧠 Machine Learning based score prediction
+- 📋 Resume quality checks
+- 💡 Improvement suggestions
+- 📈 Analysis history and dashboard
+- 📄 Downloadable PDF reports
+
+> **Note:** ResumeLens is an academic prototype designed for applicants.  
+> It is not intended to make hiring decisions or replace professional recruiters.
+
+---
+
+# ✨ Key Features
+
+### 🔐 User Authentication
+
+- User registration
+- Secure password hashing
+- User login/logout
+- Flask session management
+- User-specific analysis history
+
+### 📄 Resume Analysis
+
+Upload a resume in PDF format and provide the target job description.
+
+ResumeLens analyzes the resume using multiple factors instead of relying on only one score.
+
+### 🤖 Hybrid ATS Analysis
+
+The project combines:
+
+- TF-IDF
+- Cosine similarity
+- Skill matching
+- Keyword matching
+- Job title matching
+- Resume quality checks
+- Random Forest Machine Learning model
+
+The final ATS score is predicted by the trained Random Forest model.
+
+### 🛠️ Skill Matching
+
+The system identifies:
+
+- Skills found in the resume
+- Skills required by the job description
+- Matching skills
+- Missing skills
+
+The project also uses a synonym dataset to normalize common terms such as:
+
+```text
+JS → JavaScript
+ML → Machine Learning
+AI → Artificial Intelligence
