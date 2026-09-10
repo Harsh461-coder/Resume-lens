@@ -50,9 +50,17 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY", "development-only-secret")
 # Keep users signed in for 30 days, instead of only until they close the browser.
 # Without this, Flask's default session cookie has no explicit expiry, and many
 # browsers drop it as soon as they close — which looks like "it forgot my signup."
+# Keep users signed in for 30 days
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+
+# Session cookie security
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+# Use secure cookies when running on HTTPS (Render)
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get(
+    "SESSION_COOKIE_SECURE", "0"
+) == "1"
 
 MAX_FILE_SIZE = 4 * 1024 * 1024  # 4 MB, matches the frontend's limit
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE
