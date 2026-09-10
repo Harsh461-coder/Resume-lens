@@ -1,23 +1,70 @@
 keyword,type
-led,action_verb
-built,action_verb
-designed,action_verb
-developed,action_verb
-implemented,action_verb
-created,action_verb
-managed,action_verb
-improved,action_verb
-optimized,action_verb
-launched,action_verb
-achieved,action_verb
-increased,action_verb
-reduced,action_verb
-automated,action_verb
-collaborated,action_verb
-summary,section
+developed,action
+designed,action
+implemented,action
+created,action
+built,action
+develop,action
+managed,action
+maintained,action
+tested,action
+deployed,action
+optimized,action
+automated,action
+integrated,action
+analyzed,action
+configured,action
+debugged,action
+engineered,action
+led,action
+collaborated,action
+improved,action
+developing,action
+designing,action
+programmed,action
+documented,action
+migrated,action
+refactored,action
+resolved,action
+delivered,action
+launched,action
+monitored,action
 experience,section
 education,section
 skills,section
 projects,section
 certifications,section
+summary,section
+objective,section
+achievements,section
+internship,section
+work experience,section
+professional experience,section
+technical skills,section
 contact,section
+profile,section
+responsibilities,jd
+requirements,jd
+qualifications,jd
+preferred,jd
+candidate,jd
+looking for,jd
+years of experience,jd
+strong knowledge,jd
+proficient,jd
+familiarity,jd
+ability to,jd
+responsible for,jd
+must have,jd
+good communication,jd
+problem solving,jd
+team player,soft_skill
+communication,soft_skill
+leadership,soft_skill
+teamwork,soft_skill
+analytical thinking,soft_skill
+critical thinking,soft_skill
+time management,soft_skill
+adaptability,soft_skill
+presentation,soft_skill
+interpersonal,soft_skill

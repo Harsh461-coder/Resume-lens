@@ -1,24 +1,55 @@
 synonym,canonical_skill
-js,javascript
-ts,typescript
-py,python
-reactjs,react
-react.js,react
-vuejs,vue.js
-nodejs,node.js
-node,node.js
-ml,machine learning
-ai,artificial intelligence
-dl,deep learning
-nlp,natural language processing
-cv,computer vision
-postgres,postgresql
-mongo,mongodb
-k8s,kubernetes
-gcp,google cloud platform
-oop,object oriented programming
-ds,data structures
-dsa,data structures
-rest,rest api
-ui,ui design
-ux,ux design
+JS,JavaScript
+TS,TypeScript
+Node,Node.js
+NodeJS,Node.js
+Express,Express.js
+ReactJS,React
+React.js,React
+AngularJS,Angular
+Vue,Vue.js
+Next,Next.js
+NextJS,Next.js
+Nuxt,Nuxt.js
+ML,Machine Learning
+AI,Artificial Intelligence
+NLP,Natural Language Processing
+CV,Computer Vision
+DL,Deep Learning
+DS,Data Science
+Pandas,Pandas
+NumPy,NumPy
+Sklearn,scikit-learn
+Scikit Learn,scikit-learn
+TF,TensorFlow
+K8s,Kubernetes
+GCP,Google Cloud Platform
+AWS Cloud,AWS
+Azure,Microsoft Azure
+DBMS,Database Management
+OOP,Object-Oriented Programming
+DSA,Data Structures
+REST,REST API
+API,REST API
+SQL Server,Microsoft SQL Server
+Postgres,PostgreSQL
+Postgre,PostgreSQL
+MSSQL,Microsoft SQL Server
+NoSQL,MongoDB
+CI CD,CI/CD
+DevOps,DevOps
+UI UX,UI/UX Design
+PowerBI,Power BI
+GA,Google Analytics
+SEO,SEO
+SEM,SEM
+JWT Token,JWT
+OAuth2,OAuth
+PyTest,PyTest
+pytest,PyTest
+K8s,Kubernetes
+GIT,Git
+Github,GitHub
+Gitlab,GitLab
+MS Excel,Excel
+Excel Spreadsheet,Excel

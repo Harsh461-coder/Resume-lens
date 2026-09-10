@@ -1,120 +1,189 @@
 skill
-python
-java
-c++
-c
-javascript
-typescript
-php
-kotlin
-swift
-go
-r
-matlab
-html
-css
-sass
-bootstrap
-tailwind css
-react
-angular
-vue.js
-next.js
-node.js
-express.js
-django
-flask
-spring boot
-laravel
-sql
-mysql
-postgresql
-mongodb
-sqlite
-oracle
-firebase
-redis
-machine learning
-deep learning
-data analysis
-data science
-data visualization
-natural language processing
-computer vision
-artificial intelligence
-neural networks
-pandas
-numpy
+Python
+Java
+C
+C++
+C#
+JavaScript
+TypeScript
+HTML
+CSS
+SQL
+R
+PHP
+Ruby
+Go
+Rust
+Kotlin
+Swift
+React
+Angular
+Vue.js
+Next.js
+Nuxt.js
+Node.js
+Express.js
+Django
+Flask
+FastAPI
+Spring Boot
+ASP.NET
+Laravel
+Bootstrap
+Tailwind CSS
+jQuery
+Redux
+React Native
+Flutter
+Android
+iOS
+REST API
+GraphQL
+WebSocket
+MongoDB
+MySQL
+PostgreSQL
+SQLite
+Oracle
+Microsoft SQL Server
+Redis
+Firebase
+Elasticsearch
+Cassandra
+AWS
+Microsoft Azure
+Google Cloud Platform
+Docker
+Kubernetes
+Jenkins
+Git
+GitHub
+GitLab
+Bitbucket
+CI/CD
+Linux
+Windows Server
+Nginx
+Apache
+Terraform
+Ansible
+Prometheus
+Grafana
+Machine Learning
+Deep Learning
+Artificial Intelligence
+Natural Language Processing
+Computer Vision
+Data Science
+Pandas
+NumPy
+SciPy
 scikit-learn
-tensorflow
-pytorch
-keras
-opencv
-power bi
-tableau
-excel
-google sheets
-aws
-azure
-google cloud platform
-docker
-kubernetes
-jenkins
-ci/cd
-terraform
-git
-github
-gitlab
-bitbucket
-linux
-bash scripting
-shell scripting
-rest api
-graphql
-microservices
-api development
-postman
-android development
-ios development
-flutter
-react native
-cybersecurity
-network security
-penetration testing
-ethical hacking
-agile
-scrum
-jira
-project management
-software development life cycle
-object oriented programming
-data structures
-algorithms
-system design
-unit testing
-test automation
-selenium
-debugging
-communication
-teamwork
-leadership
-problem solving
-time management
-critical thinking
-adaptability
-presentation skills
-customer service
-digital marketing
-seo
-content writing
-social media marketing
-accounting
-financial analysis
-business analysis
-market research
-ui design
-ux design
-figma
-adobe xd
-photoshop
-wireframing
+TensorFlow
+PyTorch
+Keras
+OpenCV
+Matplotlib
+Seaborn
+Jupyter
+Power BI
+Tableau
+Excel
+Data Analysis
+Data Visualization
+Statistics
+ETL
+Data Cleaning
+Data Warehousing
+Apache Spark
+Hadoop
+Kafka
+Airflow
+Databricks
+Snowflake
+BigQuery
+dbt
+Cybersecurity
+Network Security
+Information Security
+Penetration Testing
+Ethical Hacking
+OWASP
+SIEM
+Wireshark
+Cryptography
+Firewalls
+IAM
+Vulnerability Assessment
+Software Testing
+Manual Testing
+Automation Testing
+Selenium
+Cypress
+Playwright
+JUnit
+PyTest
+Postman
+JMeter
+Agile
+Scrum
+Kanban
+Jira
+Confluence
+GitHub Actions
+Maven
+Gradle
+UI/UX Design
+Figma
+Adobe XD
+Wireframing
+Prototyping
+Responsive Design
+Object-Oriented Programming
+Data Structures
+Algorithms
+Problem Solving
+System Design
+Design Patterns
+Microservices
+Distributed Systems
+Operating Systems
+Computer Networks
+Database Management
+Version Control
+HTML5
+CSS3
+ECMAScript
+JSON
+XML
+YAML
+OAuth
+JWT
+OpenAPI
+Swagger
+Blockchain
+Solidity
+Web3
+Smart Contracts
+Digital Marketing
+SEO
+SEM
+Google Analytics
+Content Marketing
+Social Media Marketing
+Email Marketing
+Financial Analysis
+Accounting
+Tally
+SAP
+CRM
+Salesforce
+Business Analysis
+Market Research
+Communication
+Leadership
+Teamwork
+Time Management
+Project Management
+Critical Thinking
+Presentation Skills

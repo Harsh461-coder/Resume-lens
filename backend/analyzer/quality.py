@@ -80,3 +80,34 @@ def calculate_quality_score(quality_checks: dict) -> float:
         points += 25
 
     return float(points)
+
+def check_section_presence(raw_text: str) -> dict:
+    """
+    Check whether important resume sections are present.
+    """
+
+    text = raw_text.lower()
+
+    return {
+        "education_section_present": bool(
+            re.search(r"\b(education|academic|qualification)\b", text)
+        ),
+
+        "experience_section_present": bool(
+            re.search(
+                r"\b(experience|work experience|employment|professional experience)\b",
+                text
+            )
+        ),
+
+        "projects_section_present": bool(
+            re.search(r"\b(projects|personal projects|academic projects)\b", text)
+        ),
+
+        "achievements_present": bool(
+            re.search(
+                r"\b(achievements|accomplishments|awards|honors|certifications)\b",
+                text
+            )
+        ),
+    }

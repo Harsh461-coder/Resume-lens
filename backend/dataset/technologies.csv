@@ -1,26 +1,59 @@
 technology,category
-python,language
-java,language
-javascript,language
-typescript,language
-c++,language
-react,framework
-angular,framework
-vue.js,framework
-django,framework
-flask,framework
-spring boot,framework
-mysql,database
-postgresql,database
-mongodb,database
-sqlite,database
-redis,database
-aws,cloud
-azure,cloud
-google cloud platform,cloud
-docker,devops
-kubernetes,devops
-jenkins,devops
-git,tool
-figma,tool
-postman,tool
+Python,Programming Language
+Java,Programming Language
+C++,Programming Language
+JavaScript,Programming Language
+TypeScript,Programming Language
+Go,Programming Language
+Rust,Programming Language
+Kotlin,Programming Language
+React,Frontend Framework
+Angular,Frontend Framework
+Vue.js,Frontend Framework
+Next.js,Frontend Framework
+Node.js,Backend Framework
+Express.js,Backend Framework
+Django,Backend Framework
+Flask,Backend Framework
+FastAPI,Backend Framework
+Spring Boot,Backend Framework
+ASP.NET,Backend Framework
+MongoDB,Database
+MySQL,Database
+PostgreSQL,Database
+SQLite,Database
+Oracle,Database
+Redis,Database
+Firebase,Database
+AWS,Cloud
+Microsoft Azure,Cloud
+Google Cloud Platform,Cloud
+Docker,DevOps
+Kubernetes,DevOps
+Jenkins,DevOps
+Terraform,DevOps
+Ansible,DevOps
+GitHub Actions,DevOps
+Git,Version Control
+GitHub,Version Control
+GitLab,Version Control
+TensorFlow,AI/ML
+PyTorch,AI/ML
+scikit-learn,AI/ML
+OpenCV,AI/ML
+Pandas,Data Science
+NumPy,Data Science
+Apache Spark,Big Data
+Hadoop,Big Data
+Kafka,Big Data
+Airflow,Data Engineering
+Power BI,BI
+Tableau,BI
+Selenium,Testing
+Cypress,Testing
+Playwright,Testing
+Postman,API Testing
+Figma,Design
+Jira,Project Management
+Confluence,Project Management
+Solidity,Blockchain
