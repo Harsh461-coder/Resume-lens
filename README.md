@@ -216,7 +216,7 @@ FLASK_SECRET_KEY=replace-with-a-long-random-secret
 ### Run the Application
 
 ```bash
-python app.py
+py app.py
 ```
 
 Then open:
@@ -239,7 +239,7 @@ http://127.0.0.1:5000
 | --- | --- |
 | Runtime | Python 3 |
 | Build Command | `pip install -r requirements.txt` |
-| Start Command | `gunicorn --workers 2 --timeout 120 --bind 0.0.0.0:$PORT app:app` |
+| Start Command | `python app.py` |
 
 6. Add this environment variable in Render:
 
