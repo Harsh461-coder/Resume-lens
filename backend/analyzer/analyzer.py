@@ -72,6 +72,10 @@ def analyze_resume(
         resume_text,
         jd_text
     )
+    role_relevance = calculate_role_relevance(
+    resume_text,
+    jd_text
+)
 
     # ---------------------------------------------------------
     # Step 4: Calculate basic scores
