@@ -20,8 +20,11 @@ Suggestions
 
 from .parser import extract_text_from_pdf
 from .cleaner import clean_text
-from .matcher import match_resume_to_job, match_job_titles
-
+from .matcher import (
+    match_resume_to_job,
+    match_job_titles,
+    calculate_role_relevance
+)
 from .scorer import (
     calculate_ats_score,
     calculate_skill_match_score,
