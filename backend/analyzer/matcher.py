@@ -75,13 +75,112 @@ def find_skills_in_text(text: str, skills_dataset: list = None) -> list:
     return found
 
 
+
 def find_job_title_in_text(text: str) -> str:
-    """Return the first known job title from our dataset that appears in the text, if any."""
-    for title in JOB_TITLES_DATASET:
-        pattern = r"(?<![a-z0-9])" + re.escape(title) + r"(?![a-z0-9])"
+    """
+    Detect the most specific known job title in the text.
+    Longer titles are checked first to avoid matching
+    a shorter title inside a longer one.
+    """
+    text = text.lower()
+
+    titles = sorted(
+        JOB_TITLES_DATASET,
+        key=len,
+        reverse=True
+    )
+
+    for title in titles:
+        pattern = (
+            r"(?<![a-z0-9])"
+            + re.escape(title)
+            + r"(?![a-z0-9])"
+        )
+
         if re.search(pattern, text):
             return title
+
     return None
+
+
+# Related job roles are grouped into broad career families.
+ROLE_FAMILIES = {
+    "software_development": [
+        "python developer",
+        "java developer",
+        "backend developer",
+        "frontend developer",
+        "full stack developer"
+    ],
+
+    "data": [
+        "data analyst",
+        "data scientist",
+        "machine learning engineer",
+        "business analyst"
+    ],
+
+    "cloud_devops": [
+        "cloud engineer",
+        "devops engineer"
+    ],
+
+    "cybersecurity": [
+        "cybersecurity analyst"
+    ],
+
+    "quality_assurance": [
+        "qa engineer"
+    ],
+
+    "design": [
+        "ui/ux designer"
+    ],
+
+    "marketing": [
+        "digital marketing specialist"
+    ]
+}
+
+
+def calculate_role_relevance(resume_text: str, jd_text: str) -> float:
+    """
+    Estimate how closely the detected resume role relates
+    to the target role in the job description.
+
+    Returns a value between 0.0 and 1.0.
+    """
+
+    resume_role = find_job_title_in_text(resume_text)
+    target_role = find_job_title_in_text(jd_text)
+
+    # If either role cannot be detected, do not assume
+    # that the roles are unrelated.
+    if not resume_role or not target_role:
+        return 0.0
+
+    # Exact role match
+    if resume_role == target_role:
+        return 1.0
+
+    # Find the career family of each role
+    resume_family = None
+    target_family = None
+
+    for family, roles in ROLE_FAMILIES.items():
+        if resume_role in roles:
+            resume_family = family
+
+        if target_role in roles:
+            target_family = family
+
+    # Same family means related roles.
+    if resume_family and resume_family == target_family:
+        return 0.5
+
+    # Different families or unknown relationships.
+    return 0.0
+
 
 
 def match_job_titles(resume_text: str, jd_text: str) -> dict:
