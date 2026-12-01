@@ -170,6 +170,9 @@ def analyze_resume(
         "job_title_match":
             job_title_found,
 
+        "role_relevance":
+        role_relevance,
+
         "resume_word_count":
             word_count,
 
