@@ -1,6 +1,6 @@
 """
 Intelligent ATS Resume Analyzer
-BCA Project - Flask backend
+BCA-CTIS Project - Flask backend
 
 Routes:
     GET  /            -> landing page (index.html)
@@ -68,7 +68,7 @@ app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE
 # Gunicorn (used by Render) imports this module and does not execute the
 # development-only block at the bottom of this file.
 init_db()
-# ---------------------------------------------------------- Auth helpers
+# =============Auth helpers----------
 
 def login_required(view):
     """Redirect to /signin (with a ?next= back-link) if nobody's logged in."""
@@ -96,7 +96,7 @@ def _score_class(score):
     return "low"
 
 
-# --------------------------------------------------------------- Pages
+#==================Pages============
 
 @app.route("/")
 def index():
@@ -212,7 +212,7 @@ def profile_update_password():
     )
 
 
-# ---------------------------------------------------------------- Auth
+# ====================Auth==============
 
 @app.route("/signin", methods=["GET"])
 def signin():
@@ -276,7 +276,7 @@ def logout():
     return redirect(url_for("index"))
 
 
-# ------------------------------------------------------------- Analyze
+# ===================-- Analyze
 
 @app.route("/analyze", methods=["POST"])
 @login_required
@@ -313,7 +313,7 @@ def file_too_large(_error):
     return jsonify({"error": "The PDF is larger than the 4 MB file limit."}), 413
 
 
-# ------------------------------------------------------- Compare resumes
+# -======================- Compare resumes=============
 
 MAX_COMPARE_FILES = 5
 
